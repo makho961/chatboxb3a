@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Floating Chatbox</title>
+  <script src="https://elfsightcdn.com/platform.js" async></script>
+  <style>
+    /* Nút toggle chính 💬 */
+    #chat-toggle-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background-color: #007bff;
+      color: #fff;
+      font-size: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      z-index: 10000;
+      transition: background 0.3s;
+    }
+    #chat-toggle-btn:hover {
+      background-color: #0056b3;
+    }
+
+    /* Chatbox */
+    #chatbox-floating {
+      position: fixed;
+      bottom: 90px;
+      right: 20px;
+      width: 350px;
+      height: 500px;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      background: #fff;
+      z-index: 9999;
+
+      transform-origin: bottom right;
+      transform: scale(0);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+    #chatbox-floating.active {
+      transform: scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #chatbox-floating.minimized {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+      background: #007bff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 26px;
+      cursor: pointer;
+    }
+
+    /* Nút đóng ❌ */
+    #chatbox-floating .chatbox-close {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      background: transparent;
+      border: none;
+      font-size: 22px;
+      font-weight: bold;
+      color: #333;
+      cursor: pointer;
+      z-index: 10001;
+    }
+    #chatbox-floating .chatbox-close:hover {
+      color: #e74c3c;
+    }
+
+    /* Nội dung chatbot */
+    #chatbox-floating .chatbox-content {
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body>
+  <!-- Nút toggle -->
+  <div id="chat-toggle-btn">💬</div>
+
+  <!-- Chatbox -->
+  <div id="chatbox-floating">
+    <button class="chatbox-close">&times;</button>
+    <div class="chatbox-content">
+      <!-- Thay ID app Elfsight của bạn vào đây -->
+      <div class="elfsight-app-54ec25b6-9811-4f97-a52a-0757749eeb5c" data-elfsight-app-lazy></div>
+    </div>
+  </div>
+
+  <script>
+    const btn = document.getElementById("chat-toggle-btn");
+    const box = document.getElementById("chatbox-floating");
+    const closeBtn = document.querySelector("#chatbox-floating .chatbox-close");
+
+    // Toggle bằng nút 💬
+    btn.addEventListener("click", () => {
+      if (box.classList.contains("active")) {
+        box.classList.remove("active");
+        box.classList.add("minimized");
+        box.innerHTML = "💬"; // hiển thị icon trong bubble nhỏ
+      } else if (box.classList.contains("minimized")) {
+        box.classList.remove("minimized");
+        openChatbox();
+      } else {
+        openChatbox();
+      }
+    });
+
+    // Nút X đóng → thu nhỏ thành bubble
+    closeBtn.addEventListener("click", () => {
+      box.classList.remove("active");
+      box.classList.add("minimized");
+      box.innerHTML = "💬";
+    });
+
+    // Click ra ngoài → thu nhỏ
+    document.addEventListener("click", (e) => {
+      if (
+        box.classList.contains("active") &&
+        !box.contains(e.target) &&
+        !btn.contains(e.target)
+      ) {
+        box.classList.remove("active");
+        box.classList.add("minimized");
+        box.innerHTML = "💬";
+      }
+    });
+
+    // Hàm mở chatbox
+    function openChatbox() {
+      box.classList.add("active");
+      box.classList.remove("minimized");
+      box.innerHTML = `
+        <button class="chatbox-close">&times;</button>
+        <div class="chatbox-content">
+          <div class="elfsight-app-54ec25b6-9811-4f97-a52a-0757749eeb5c" data-elfsight-app-lazy></div>
+        </div>
+      `;
+      // gán lại event cho nút X sau khi render lại nội dung
+      document.querySelector("#chatbox-floating .chatbox-close").addEventListener("click", () => {
+        box.classList.remove("active");
+        box.classList.add("minimized");
+        box.innerHTML = "💬";
+      });
+    }
+  </script>
+</body>
+</html>
